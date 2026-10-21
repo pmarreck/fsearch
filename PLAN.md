@@ -6,6 +6,7 @@
 
 ## Recent Completed
 
+- [x] Repoint stale dirtree notes and annotate all 324 entries visible in the default tree. Completed 2026-10-21 14:31 EDT.
 - [x] Classify and remove the obsolete historical translation patch from the inbox. Completed 2026-10-21 14:24 EDT.
 - [x] Correct the canonical Mechatron Prime CI badge and record replacement-coverage gaps for the disabled legacy workflow. Completed 2026-10-21 14:18 EDT.
 - [x] Retire the handled historical CI receipt from the tracked inbox. Completed 2026-10-14 14:55 EDT.
