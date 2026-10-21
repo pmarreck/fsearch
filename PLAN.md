@@ -6,6 +6,7 @@
 
 ## Recent Completed
 
+- [x] Classify and remove the obsolete historical translation patch from the inbox. Completed 2026-10-21 14:24 EDT.
 - [x] Correct the canonical Mechatron Prime CI badge and record replacement-coverage gaps for the disabled legacy workflow. Completed 2026-10-21 14:18 EDT.
 - [x] Retire the handled historical CI receipt from the tracked inbox. Completed 2026-10-14 14:55 EDT.
 - [x] Add the exact-commit Mechatron Prime CI target manifest and prove each declared flake target locally. Completed 2026-10-14 14:47 EDT.
