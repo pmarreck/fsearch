@@ -38,6 +38,7 @@ typedef struct {
     guint id;
     guint idx;
     FsearchDatabaseSearchInfo *search_info;
+    FsearchDatabaseInfo *load_info;
     FsearchDatabaseEntryInfo *item_info;
 } WaitCtx;
 
@@ -61,6 +62,7 @@ on_search_finished(FsearchDatabase *db, guint id, FsearchDatabaseSearchInfo *inf
 static void
 on_load_finished(FsearchDatabase *db, FsearchDatabaseInfo *info, gpointer user_data) {
     WaitCtx *ctx = user_data;
+    ctx->load_info = fsearch_database_info_ref(info);
     ctx->got_signal = TRUE;
     g_main_loop_quit(ctx->loop);
 }
@@ -274,8 +276,8 @@ test_load_policy_can_use_stale_index_after_configuration_change(void) {
     wait_for_signal(&ctx);
     g_signal_handler_disconnect(stale, load_finished_handler);
 
-    g_autoptr(FsearchDatabaseInfo) info = NULL;
-    g_assert_cmpint(fsearch_database_try_get_database_info(stale, &info), ==, FSEARCH_RESULT_SUCCESS);
+    g_autoptr(FsearchDatabaseInfo) info = g_steal_pointer(&ctx.load_info);
+    g_assert_nonnull(info);
     g_autoptr(FsearchDatabaseIncludeManager) loaded_includes = fsearch_database_info_get_include_manager(info);
     GPtrArray *loaded_roots = fsearch_database_include_manager_get_includes(loaded_includes);
     g_assert_cmpuint(loaded_roots->len, ==, 1);

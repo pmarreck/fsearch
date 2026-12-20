@@ -42,6 +42,13 @@ fsearch_database_selection_foreach(FsearchDatabase *self,
                                    FsearchDatabaseForeachFunc func,
                                    gpointer user_data);
 
+// For synchronous consumers of a completed search, never the GUI render loop.
+FsearchDatabaseEntryInfo *
+fsearch_database_get_item_info_blocking(FsearchDatabase *self,
+                                        uint32_t view_id,
+                                        uint32_t idx,
+                                        FsearchDatabaseEntryInfoFlags flags);
+
 FsearchResult
 fsearch_database_try_get_item_info(FsearchDatabase *self,
                                    uint32_t view_id,

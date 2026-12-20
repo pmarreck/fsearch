@@ -354,13 +354,11 @@ on_search_finished(FsearchDatabase *database, guint id, FsearchDatabaseSearchInf
     }
 
     for (guint i = 0; i < output_count; i++) {
-        g_autoptr(FsearchDatabaseEntryInfo) entry_info = NULL;
-        if (fsearch_database_try_get_item_info(database,
-                                               FSEARCH_CLI_VIEW_ID,
-                                               i,
-                                               FSEARCH_DATABASE_ENTRY_INFO_FLAG_PATH_FULL,
-                                               &entry_info)
-            != FSEARCH_RESULT_SUCCESS) {
+        g_autoptr(FsearchDatabaseEntryInfo) entry_info =
+            fsearch_database_get_item_info_blocking(database, FSEARCH_CLI_VIEW_ID, i,
+                                                    FSEARCH_DATABASE_ENTRY_INFO_FLAG_PATH_FULL);
+        if (!entry_info) {
+            fsearch_cli_printerr("fsearch: search could not run because the index is unavailable\n");
             finish(run, EXIT_FAILURE);
             return;
         }

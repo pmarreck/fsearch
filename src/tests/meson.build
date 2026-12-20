@@ -76,4 +76,11 @@ test('test_time_utils',
      env : fsearch_test_environment,
 )
 test('test_cli', test_cli, env : fsearch_test_environment)
+if cc.has_link_argument('-Wl,--wrap=fsearch_database_try_get_item_info')
+    busy_cli = executable('test_cli_busy', ['test_cli.c', 'busy_reader.c'],
+        dependencies: libfsearch_dep,
+        link_args: '-Wl,--wrap=fsearch_database_try_get_item_info')
+    test('test_cli_busy', busy_cli, env: fsearch_test_environment,
+         args: ['-p', '/FSearch/cli/search_rebuilds_missing_index_before_printing_results'])
+endif
 test('test_environment', test_environment, env : fsearch_test_environment)

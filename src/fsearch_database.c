@@ -1443,6 +1443,21 @@ fsearch_database_try_get_search_info(FsearchDatabase *self, uint32_t view_id, Fs
     return res;
 }
 
+FsearchDatabaseEntryInfo *
+fsearch_database_get_item_info_blocking(FsearchDatabase *self,
+                                        uint32_t view_id,
+                                        uint32_t idx,
+                                        FsearchDatabaseEntryInfoFlags flags) {
+    g_return_val_if_fail(self, NULL);
+    // The main loop can dispatch search-finished before the worker drops its locks.
+    g_autoptr(GMutexLocker) locker = g_mutex_locker_new(&self->mutex);
+    g_return_val_if_fail(self->store, NULL);
+    g_autoptr(FsearchDatabaseWork) work = fsearch_database_work_new_get_item_info(view_id, idx, flags);
+    FsearchDatabaseEntryInfo *info = NULL;
+    database_get_entry_info(self, work, &info);
+    return info;
+}
+
 FsearchResult
 fsearch_database_try_get_item_info(FsearchDatabase *self,
                                    uint32_t view_id,
