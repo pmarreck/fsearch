@@ -5,6 +5,8 @@ Makefile.in
 !/build
 /builddir
 /result
+/result-pages
+/.pages-review/
 /Makefile
 /data/Makefile
 /data/fsearch.desktop

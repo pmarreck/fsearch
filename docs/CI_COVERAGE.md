@@ -5,6 +5,7 @@ Mechatron Prime CI selects the exact flake outputs listed in [`.mechatron-prime/
 - `packages.x86_64-linux.default` builds the release package.
 - `checks.x86_64-linux.build` builds the package as a check.
 - `checks.x86_64-linux.test` checks isolated configuration, required locale catalogs, the packaged GTK runtime, and release CLI behavior.
+- `checks.x86_64-linux.pages` builds the interactive README in Chromium and compares its WebAssembly search results with the native CLI on the same synthetic tree.
 
 The package check phase also runs `meson test --print-errorlogs`. Together, these targets provide reproducible x86_64 Linux Nix package and test coverage.
 

@@ -68,10 +68,12 @@ if run_suite 'Meson setup' nix develop -c meson setup builddir --reconfigure; th
 	run_suite 'required locale completeness gate' nix develop -c "${test_environment[@]}" bash tools/check-required-locales . --strict
 fi
 
-if run_suite 'release build and Meson checks' nix build .#default; then
-	run_suite 'release GTK GSettings runtime wrapper' nix develop -c "${test_environment[@]}" bash tests/package/test_gsettings_runtime result/bin/fsearch
-	run_suite 'release CLI tests' nix develop -c "${test_environment[@]}" bash tests/cli/test_cli result/bin/fsearch
+if run_suite 'release build and Meson checks' nix build .#default -o "$test_root/release"; then
+	run_suite 'release GTK GSettings runtime wrapper' nix develop -c "${test_environment[@]}" bash tests/package/test_gsettings_runtime "$test_root/release/bin/fsearch"
+	run_suite 'release CLI tests' nix develop -c "${test_environment[@]}" bash tests/cli/test_cli "$test_root/release/bin/fsearch"
 fi
+
+run_suite 'interactive README and CLI parity' nix build --no-link ".#checks.$(nix eval --impure --raw --expr builtins.currentSystem).pages"
 
 if [ "$failures" -eq 0 ]; then
 	printf 'All tests passed.\n'

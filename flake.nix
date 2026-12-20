@@ -35,6 +35,7 @@
               makeWrapper
               ninja
               pkg-config
+              ripgrep
               cppcheck
               wrapGAppsHook3
             ];
@@ -67,9 +68,11 @@
               runHook postCheck
             '';
           };
+          pages = import ./docs/pages { inherit pkgs; root = self; };
         in
         {
           packages.default = fsearch;
+          packages.pages = pages;
 
           apps.default = {
             type = "app";
@@ -79,6 +82,13 @@
 
           checks = {
             build = fsearch;
+            pages = pkgs.runCommand "fsearch-pages-test" {
+              nativeBuildInputs = [ pkgs.nodejs ];
+            } ''
+              cd ${self}
+              node tests/pages.mjs ${pages}/README.html ${fsearch}/bin/fsearch
+              touch "$out"
+            '';
             test = pkgs.runCommand "fsearch-test" {
               nativeBuildInputs = [
                 pkgs.bash
@@ -116,6 +126,7 @@
               meson
               ninja
               pkg-config
+              ripgrep
             ];
 
             buildInputs = with pkgs; [

@@ -1,17 +1,34 @@
 [![Mechatron Prime CI](https://img.shields.io/endpoint?url=https%3A%2F%2Fthelio-nixos.tail66c90.ts.net%2Fbadges%2Ffsearch.json&style=for-the-badge)](https://thelio-nixos.tail66c90.ts.net/mechatron-prime/)
 [![Localized catalogs](https://img.shields.io/badge/localized%20catalogs-64%2F64%20required-brightgreen?style=for-the-badge)](#localization)
 
-FSearch is a fast file search utility, inspired by Everything Search Engine. It's written in C and based on GTK3.
-This fork also provides a non-interactive command-line interface over the same index, query engine, and configuration as
-the graphical application.
+# FSearch
 
-* For bug reports and feature requests please use the issue tracker: <https://github.com/cboxdoerfer/fsearch/issues>
-* For discussions and questions about FSearch use the discussion
-  forum: <https://github.com/cboxdoerfer/fsearch/discussions>
-* For everything else related to FSearch you can talk to me on Matrix: <https://matrix.to/#/#fsearch:matrix.org>
+Find files from the Linux desktop or your shell without walking the directory tree on every search.
+FSearch shares one index and one set of filters between its GTK app and CLI. For example, find
+PNG and JPEG XL images anywhere below the current directory:
 
-![](https://raw.githubusercontent.com/cboxdoerfer/fsearch/master/data/screenshots/02-main_window_menubar.png)
-![](https://raw.githubusercontent.com/cboxdoerfer/fsearch/master/data/screenshots/01-main_window_headerbar.png)
+```console
+$ fsearch --cli --search 'glob:**/*.{png,jxl}'
+/demo/Studio/Brand/Logo.png
+/demo/Studio/Exports/frame-02.png
+/demo/poster.jxl
+/demo/Work/Archive/Print/proof.jxl
+```
+
+The example uses a synthetic, already indexed directory. The CLI prints absolute paths to stdout
+and a match count to stderr. On your machine, choose a directory to index first.
+
+```bash
+nix build
+./result/bin/fsearch config roots add "$PWD" --rescan
+./result/bin/fsearch --cli --search 'glob:**/*.{png,jxl}'
+```
+
+This is a [fork of FSearch](https://github.com/cboxdoerfer/fsearch). Use this checkout for the CLI,
+extended globs and Nix build. Distribution packages below refer to upstream.
+
+[CLI reference](#command-line-interface) · [Shared configuration](#shared-gui-and-cli-configuration) ·
+[Nix development](#nix-development) · [Desktop screenshot](data/screenshots/01-main_window_headerbar.png)
 
 ## Features
 
@@ -205,6 +222,12 @@ On Unix, `Ctrl-C` cancels an active load, scan, or search and exits with status 
 shared. Close the GUI before mutating configuration; the CLI detects a running GUI and refuses the change rather than
 risk having stale in-memory GUI state overwrite it.
 
+Run `fsearch config path` to locate the shared GLib key file (normally
+`$XDG_CONFIG_HOME/fsearch/fsearch.conf`, defaulting to `~/.config/fsearch/fsearch.conf`).
+It includes machine-specific roots. The binary index lives separately at
+`$XDG_DATA_HOME/fsearch/fsearch.db` (default `~/.local/share/fsearch/fsearch.db`).
+Keep these local. The JSON commands below are inspection output, not a second preferences file.
+
 General configuration commands:
 
 | Command | Purpose |
@@ -299,7 +322,7 @@ fsearch config filters --help
 
 ## Download
 
-It is recommended to install FSearch from one of the **Stable** packages, unless you know what you're doing.
+These are **upstream** packages. For the CLI in this fork, use [Nix](#nix-development).
 
 The **Development** packages are primarily intended for testing and adventurous users.
 
@@ -334,7 +357,7 @@ This fork provides a pinned Nix environment:
 - `nix run . -- --cli --global --search 'ext:pdf'` runs an indexed search.
 - `nix run . -- config --help` shows the shared configuration CLI.
 - `nix flake check` builds and runs unit plus CLI integration checks.
-- `./build`, `./test`, and `./bm` provide the corresponding project commands. `./bm` records and compares the optimized CLI startup baseline.
+- `./build`, `./test`, and `./bm` provide the corresponding project commands. `./bm` measures glob conversion at four input sizes and records the results in `tests/benchmark/glob-scaling.tsv`.
 
 ## Localization
 

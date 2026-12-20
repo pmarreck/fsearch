@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FSearch CLI | Search an indexed file tree</title>
+<meta name="description" content="@@DESCRIPTION@@">
+<link rel="canonical" href="@@URL@@">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:title" content="FSearch CLI">
+<meta property="og:type" content="website">
+<meta property="og:url" content="@@URL@@">
+<meta property="og:description" content="@@DESCRIPTION@@">
+<meta property="og:image" content="@@PREVIEW@@">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FSearch CLI finding four images in a sample project">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FSearch CLI">
+<meta name="twitter:description" content="@@DESCRIPTION@@">
+<meta name="twitter:image" content="@@PREVIEW@@">
+<meta name="twitter:image:alt" content="FSearch CLI finding four images in a sample project">
+<script type="application/json" id="frontmatter">@@META@@</script>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header><nav>
+<a href="#search" class="brand">@@ICON@@ FSearch</a>
+<a href="#reference">Query syntax</a>
+<a href="@@REPO@@">GitHub @@EXTERNAL@@</a>
+</nav></header>
+<main>
+<section id="search">
+<h1>FSearch <span>CLI</span></h1>
+<div class="lead">@@LEAD@@</div>
+<div class="workspace">
+<div class="shell">
+<div class="bar">@@TERMINAL@@ <strong>/demo</strong> <span id="status">CLI example</span>
+<button type="button" hidden id="reset" title="Reset search" aria-label="Reset search">@@RESET@@</button></div>
+<pre id="example">@@EXAMPLE@@</pre>
+<div hidden id="live">
+<div class="prompt"><span>$</span><code id="command"></code>
+<button type="button" title="Copy command" aria-label="Copy command" id="copy">@@COPY@@</button></div>
+<div id="tty" aria-hidden="true"></div>
+<div class="input">
+<label for="query">query &gt;</label>
+<input id="query" type="text" maxlength="96" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="hint">
+<button id="go" type="button" title="Run search" aria-label="Run search">@@ENTER@@</button>
+</div>
+<div class="sr" role="status" id="results"></div>
+<p id="hint">Enter one term to search the sample files. No shell or disk access.</p>
+</div>
+<div class="shortcuts" hidden>@@PRESETS@@</div>
+</div>
+<aside>
+<div class="bar">@@FOLDER@@ <strong>Sample files</strong> <span id="count">@@COUNT@@ files</span></div>
+<ul id="files" tabindex="0" aria-label="Synthetic file index">@@FILES@@</ul>
+</aside>
+</div>
+<p class="caption">@@SHIELD@@ <span>Synthetic files, local search. FSearch’s glob converter and PCRE2 run in WebAssembly.
+The prompt simulates a subset of the CLI. Nothing reads your disk or sends your queries.</span></p>
+</section>
+<section id="reference"><h2>Query syntax</h2>
+<p>Try a name, <code>ext:</code>, <code>glob:</code> or <code>regex:</code>. Prefix with <code>case:</code>
+for exact case or <code>file:</code> for a basename glob. The demo searches files only, one ASCII term at a time.</p>
+@@GLOBS@@
+<p><a href="@@REPO@@#command-line-interface">Full CLI reference @@EXTERNAL@@</a></p>
+</section>
+<section id="install"><h2>Run the full CLI</h2>@@START@@</section>
+<details><summary>Sample data and runtime</summary>
+<p>Each entry in <a href="@@REPO@@/blob/master/docs/pages/files.json">files.json</a> is an absolute virtual path under
+<code>/demo</code>. The list lives in memory. Reset restores the first query and result set.
+The desktop database, full parser and shell are not running here. The demo limits input to 96 characters,
+omits glob escapes and limits numeric ranges to 32 values from 0 to 999.</p>
+<p><a href="@@REPO@@/tree/master/docs/pages">Source and build instructions</a></p>
+</details>
+<details><summary>Licenses</summary><pre>@@LICENSES@@</pre></details>
+</main>
+<footer><a href="@@REPO@@">FSearch fork</a><a href="https://github.com/cboxdoerfer/fsearch">Upstream FSearch</a></footer>
+<script type="application/json" id="kernel">@@WASM@@</script>
+<script>@@GHOSTTY@@</script>
+<script type="module">@@MODULE@@</script>
+</body></html>
