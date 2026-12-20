@@ -36,21 +36,8 @@
 <div class="lead">@@LEAD@@</div>
 <div class="workspace">
 <div class="shell">
-<div class="bar">@@TERMINAL@@ <strong>/demo</strong> <span id="status">CLI example</span>
-<button type="button" hidden id="reset" title="Reset search" aria-label="Reset search">@@RESET@@</button></div>
+<div class="bar">@@TERMINAL@@ <strong>/demo</strong> <span id="status">CLI example</span></div>
 <pre id="example">@@EXAMPLE@@</pre>
-<div hidden id="live">
-<div class="prompt"><span>$</span><code id="command"></code>
-<button type="button" title="Copy command" aria-label="Copy command" id="copy">@@COPY@@</button></div>
-<div id="tty" aria-hidden="true"></div>
-<div class="input">
-<label for="query">query &gt;</label>
-<input id="query" type="text" maxlength="96" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="hint">
-<button id="go" type="button" title="Run search" aria-label="Run search">@@ENTER@@</button>
-</div>
-<div class="sr" role="status" id="results"></div>
-<p id="hint">Enter one term to search the sample files. No shell or disk access.</p>
-</div>
 <div class="shortcuts" hidden>@@PRESETS@@</div>
 </div>
 <aside>
@@ -80,5 +67,6 @@ omits glob escapes and limits numeric ranges to 32 values from 0 to 999.</p>
 <footer><a href="@@REPO@@">FSearch fork</a><a href="https://github.com/cboxdoerfer/fsearch">Upstream FSearch</a></footer>
 <script type="application/json" id="kernel">@@WASM@@</script>
 <script>@@GHOSTTY@@</script>
+<script>@@ELM@@</script>
 <script type="module">@@MODULE@@</script>
 </body></html>

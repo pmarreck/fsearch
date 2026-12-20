@@ -46,6 +46,11 @@ for (const bad of ['', 'a'.repeat(1000), 'regex:[', 'glob:**/{1..999999}', '; ec
     assert.throws(()=>search(bad),undefined,bad)
 }
 assert.deepEqual(search(first),output.split('\n'))
+// The desktop parser treats malformed regexes as match-nothing. The
+// single-term demo also clears its hits, but explains the error.
+assert.deepEqual(native('regex:['),[])
+assert.throws(()=>search('regex:['),/Invalid/)
+assert.deepEqual(search('ext:rb').sort(),native('ext:rb').sort())
 for (const copies of [1,2,4,8]) {
     const fixture = Array(copies).fill(files).flat()
     let reads = 0

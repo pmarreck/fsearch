@@ -1,5 +1,6 @@
 { pkgs, root }:
 let
+  frontend = import ./elm { inherit pkgs; };
   icons = pkgs.fetchurl {
     url = "https://registry.npmjs.org/lucide-static/-/lucide-static-0.468.0.tgz";
     sha256 = "d87c47325f0b2ac3ad2d6f056889da32b8f1216eafe4ed6534bc02786effe8cc";
@@ -41,7 +42,7 @@ in pkgs.runCommand "fsearch-pages" {
   tar xf ${ghostty}
   mkdir "$out"
   rsvg-convert -w 180 -h 180 ${root}/data/io.github.cboxdoerfer.FSearch.svg > "$out/icon.png"
-  node ${./generate.mjs} ${root} ${kernel} "$out"
+  node ${./generate.mjs} ${root} ${kernel} "$out" ${frontend}
   node ${./browser.mjs} "$out/README.html" "$out/preview.png"
   ln "$out/README.html" "$out/index.html"
   touch "$out/.nojekyll"

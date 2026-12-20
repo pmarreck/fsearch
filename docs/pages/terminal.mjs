@@ -1,43 +1,48 @@
-// Display-only terminal. A native input handles accessibility, selection and IMEs.
-async function openTerminal(target) {
-    await GhosttyWeb.init()
-    const term = new GhosttyWeb.Terminal({
-        cols: 40, rows: 8, fontSize: 14, fontFamily: '"Berkeley Mono","DejaVu Sans Mono",monospace',
-        cursorBlink: false, disableStdin: true,
-        theme: {background:'#193549', foreground:'#fff', green:'#9eff80', yellow:'#ffc600'}
-    })
-    term.open(target)
-    target.inert = true
-    target.removeAttribute('contenteditable')
-    target.removeAttribute('tabindex')
-    let lines = []
-    const draw = () => {
-        const cols = Math.max(20, Math.floor(target.clientWidth / 9))
-        term.resize(cols, cols < 36 ? 9 : 8)
-        term.reset()
-        term.write('\x1b[?25l' + lines.join('\r\n'))
-    }
-    new ResizeObserver(draw).observe(target)
-    return (next) => {lines = next; draw()}
-}
+// Output only. Ghostty owns this element's children; Elm supplies complete frames.
+class SearchOutput extends HTMLElement {
+    static observedAttributes = ['data-frame', 'data-status']
 
-function controls(input, submit, initial) {
-    function run(value) {
-        input.value = value
-        submit(value)
-        document.querySelectorAll('[data-query]').forEach(b =>
-            b.setAttribute('aria-pressed', b.dataset.query === value))
+    connectedCallback() {
+        this.inert = true
+        const term = this.term = new GhosttyWeb.Terminal({
+            cols: 40, rows: 9, fontSize: 14, fontFamily: '"Berkeley Mono","DejaVu Sans Mono",monospace',
+            cursorBlink: false, disableStdin: true,
+            theme: {background:'#193549', foreground:'#fff', green:'#9eff80', yellow:'#ffc600'}
+        })
+        // Suppress both the immediate and deferred focus from open().
+        term.focus = () => {}
+        term.open(this)
+        this.removeAttribute('contenteditable')
+        this.removeAttribute('tabindex')
+        this.observer = new ResizeObserver(() => this.paint())
+        this.observer.observe(this)
+        this.paint()
     }
-    input.onkeydown = e => {
-        if (e.key === 'Enter' && !e.isComposing) run(input.value.trim())
+
+    disconnectedCallback() {
+        this.observer.disconnect()
+        this.term.dispose()
+        this.term = null
+        this.replaceChildren()
     }
-    document.querySelector('#go').onclick = () => run(input.value.trim())
-    document.querySelector('#reset').onclick = () => run(initial)
-    document.querySelectorAll('[data-query]').forEach(b =>
-        b.onclick = () => run(b.dataset.query))
-    run(initial)
-    if (matchMedia('(pointer:fine) and (min-width:881px)').matches && !location.hash) {
-        input.focus({preventScroll:true})
-        input.select()
+
+    attributeChangedCallback() {
+        if (this.term) this.paint()
+    }
+
+    paint() {
+        const term = this.term
+        const cell = this.querySelector('canvas').getBoundingClientRect().width / term.cols
+        if (!cell) return
+        const cols = Math.max(20, Math.floor(this.clientWidth / cell))
+        term.resize(cols, cols < 36 ? 10 : 8)
+        const lines = (this.dataset.frame || '').split('\n')
+        const color = this.dataset.status === 'Error' ? '33' : '32'
+        const summary = lines.pop()
+        lines.push('\x1b[' + color + 'm' + summary + '\x1b[0m')
+        // reset() can reuse uncleared cells in Ghostty Web 0.4. Erase the
+        // display and home the cursor in the same write as the new contents.
+        term.write('\x1b[?25l\x1b[2J\x1b[H' + lines.join('\r\n'))
     }
 }
+customElements.define('search-output', SearchOutput)

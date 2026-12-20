@@ -13,8 +13,16 @@ otherwise the browser's monospace font. No font is distributed.
 
 ## Search boundary
 
-The page bundles ghostty-web for output. The input is a normal HTML field.
-JavaScript recognizes a single term and chooses the basename or path.
+Elm owns the interactive workspace, including the native input, presets,
+search requests and file list. The Pages derivation runs elm-format,
+elm-test-rs and elm-review offline and embeds the optimized program.
+The initial HTML retains the example and sample files without scripts.
+The output-only Ghostty element erases the full display before each frame.
+The Playwright check inspects painted pixels, including after a short reply.
+
+The JavaScript matcher adapter recognizes one term and chooses the basename
+or path. Invalid regexes produce an explicit error in the demo; the full
+CLI treats them as a search that matches nothing.
 FSearch's unchanged `src/fsearch_glob.c` converts globs using a build-only
 subset of GLib's string API. PCRE2 compiles and matches the patterns.
 Both are built together with Zig's C compiler for wasm32-wasi. The browser

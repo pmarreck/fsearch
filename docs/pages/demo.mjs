@@ -1,59 +1,39 @@
-const q = s => document.querySelector(s)
-const list = q('#files')
-const rows = Array.from(list.children)
-const paths = rows.map(row => row.dataset.path)
-const presets = document.querySelectorAll('[data-query]')
-
-async function load() {
+const q = selector => document.querySelector(selector)
+const files = Array.from(document.querySelectorAll('#files li'), row => row.dataset.path)
+const presets = Array.from(document.querySelectorAll('[data-query]'), item =>
+    ({query:item.dataset.query, label:item.textContent}))
+let engine
+try {
     const bytes = Uint8Array.from(atob(q('#kernel').textContent), c => c.charCodeAt(0))
-    const search = await createSearch(bytes, paths)
-    const draw = await openTerminal(q('#tty'))
-    q('#live').hidden = q('.shortcuts').hidden = q('#reset').hidden = false
-    q('#example').hidden = true
-    q('#status').textContent = 'Local WASM'
-    const copy = q('#copy')
-    copy.onclick = async () => {
-        try {
-            await navigator.clipboard.writeText(q('#command').textContent)
-            q('#status').textContent = 'Copied'
-        } catch {
-            getSelection().selectAllChildren(q('#command'))
-            q('#status').textContent = 'Selected'
-        }
-    }
-
-    // @big_o {"function":"pages::display","id":"fixture","n":"files","work":"row visits","model":"O(n)"}
-    function display(query) {
-        let matches = [], message
-        try {
-            matches = search(query)
-        } catch (err) {
-            message = err instanceof WebAssembly.RuntimeError ? 'Pattern too complex.' : err.message
-        }
-        q('#status').textContent = 'Local WASM'
-        const count = matches.length + (matches.length === 1 ? ' match' : ' matches')
-        q('#count').textContent = matches.length + ' / ' + paths.length + ' files'
-        q('#command').textContent = message ? 'fsearch --cli --search' : "fsearch --cli --search '" + query + "'"
-        copy.hidden = Boolean(message)
-        const hits = new Set(matches)
-        const rest = [], found = []
-        for (const row of rows) {
-            const hit = hits.has(row.dataset.path)
-            row.classList.toggle('hit', hit)
-            ;(hit ? found : rest).push(row)
-        }
-        list.replaceChildren(...found, ...rest)
-        list.scrollTop = 0
-        const summary = message || count + (matches.length > 4 ? ' (first 4 shown)' : '.')
-        q('#results').textContent = [...matches, summary].join('\n')
-        draw([...matches.slice(0,4), '\x1b[' + (message ? '33' : '32') + 'm' + summary + '\x1b[0m'])
-    }
-    controls(q('#query'),display,presets[0].dataset.query)
+    await GhosttyWeb.init()
+    engine = await createSearch(bytes, files)
+} catch (error) {
+    console.warn('Static FSearch example:', error.message)
 }
 
-load().catch(error => {
-    console.warn('Static FSearch example:', error.message)
-    q('#live').hidden = q('.shortcuts').hidden = q('#reset').hidden = true
-    q('#example').hidden = false
-    q('#status').textContent = 'Static example'
+const {ports} = Elm.Main.init({
+    node: q('.workspace'),
+    flags: {files, presets, initial:presets[0].query, example:q('#example').textContent, available:Boolean(engine)}
 })
+ports.search.subscribe(({id, query}) => {
+    try {
+        const matches = engine(query)
+        ports.response.send({id, matches})
+    } catch (error) {
+        ports.response.send({id, error:error instanceof WebAssembly.RuntimeError ? 'Pattern too complex.' : error.message})
+    }
+    q('#files').scrollTop = 0
+})
+ports.copy.subscribe(async ({id, command}) => {
+    try {
+        await navigator.clipboard.writeText(command)
+        ports.copied.send({id, ok:true})
+    } catch {
+        if (q('#command').textContent === command) getSelection().selectAllChildren(q('#command'))
+        ports.copied.send({id, ok:false})
+    }
+})
+if (engine && matchMedia('(pointer:fine) and (min-width:881px)').matches && !location.hash) {
+    q('#query').focus({preventScroll:true})
+    q('#query').select()
+}

@@ -1,6 +1,6 @@
 import {readFileSync, writeFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
-const [root, kernel, out] = process.argv.slice(2)
+const [root, kernel, out, frontend] = process.argv.slice(2)
 const read = path => readFileSync(path, 'utf8')
 const source = file => read(root + '/docs/pages/' + file)
 const md = read(root + '/README.md')
@@ -28,8 +28,7 @@ const pieces = {
         sources:['README.md','docs/pages/files.json','src/fsearch_glob.c'].map(p=>repo+'/blob/master/'+p)})
         .replaceAll('<','\\u003c'),
     ICON:icon('search'), EXTERNAL:icon('arrow-up-right'), FOLDER:icon('folder-open'),
-    TERMINAL:icon('terminal'), RESET:icon('rotate-ccw'), ENTER:icon('corner-down-left'),
-    COPY:icon('copy'), SHIELD:icon('shield-check'),
+    TERMINAL:icon('terminal'), SHIELD:icon('shield-check'),
     STYLE:source('style.css'), LEAD:html(lead), EXAMPLE:escape(example), START:html(start), GLOBS:html(globs),
     COUNT:files.length,
     FILES:files.map(path => {
@@ -44,8 +43,10 @@ const pieces = {
         'ghostty-web',read('package/LICENSE'),'Lucide',read('lucide/LICENSE')].join('\n')),
     WASM:readFileSync(kernel+'/kernel.wasm').toString('base64'),
     GHOSTTY:read('package/dist/ghostty-web.umd.cjs'),
+    ELM:read(frontend+'/demo.js').replaceAll(/<\/script/gi,'<\\/script'),
     MODULE:['search','terminal','demo'].map(n=>source(n+'.mjs')).join('\n')
 }
+for (const name of ['rotate-ccw','corner-down-left','copy']) icon(name)
 for (const [name,bytes] of symbols)
     pieces.STYLE += '\n.icon.'+name+'{--icon:url(data:image/svg+xml;base64,'+bytes+')}'
 const page = source('page.html').replace(/@@([A-Z]+)@@/g, (_,name) => {
