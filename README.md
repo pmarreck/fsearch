@@ -24,6 +24,10 @@ nix build
 ./result/bin/fsearch --cli --search 'glob:**/*.{png,jxl}'
 ```
 
+**[Try FSearch in your browser](https://pmarreck.github.io/fsearch/README.html)**.
+Search 22 sample files with the real glob converter and PCRE2 in WebAssembly.
+The demo supports a single query term and never reads your files.
+
 This is a [fork of FSearch](https://github.com/cboxdoerfer/fsearch). Use this checkout for the CLI,
 extended globs and Nix build. Distribution packages below refer to upstream.
 
